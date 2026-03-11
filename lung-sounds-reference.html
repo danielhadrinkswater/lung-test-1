@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lung Sounds Reference</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+    :root {
+      --ink: #1a1a1a;
+      --ink-light: #555;
+      --ink-faint: #999;
+      --rule: #e0e0e0;
+      --bg: #fafaf8;
+      --card: #ffffff;
+      --normal-accent: #2d6a4f;
+      --normal-bg: #f0f7f4;
+      --abnormal-accent: #7b3f00;
+      --abnormal-bg: #fdf6f0;
+      --tag-normal: #d8efd5;
+      --tag-abnormal: #fde4cc;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-weight: 300;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Header ─────────────────────────────────── */
+    header {
+      border-bottom: 1px solid var(--rule);
+      padding: 3rem 2rem 2.5rem;
+      text-align: center;
+      background: var(--card);
+    }
+
+    header .eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin-bottom: 0.75rem;
+    }
+
+    header h1 {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    header p.subtitle {
+      margin-top: 0.9rem;
+      font-size: 0.95rem;
+      color: var(--ink-light);
+      max-width: 44ch;
+      margin-inline: auto;
+    }
+
+    /* ── Main layout ─────────────────────────────── */
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 5rem;
+    }
+
+    /* ── Section headings ────────────────────────── */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section-header h2 {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 400;
+      color: var(--ink);
+    }
+
+    .section-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.2em 0.65em;
+      border-radius: 3px;
+      font-weight: 500;
+    }
+
+    .tag-normal {
+      background: var(--tag-normal);
+      color: var(--normal-accent);
+    }
+
+    .tag-abnormal {
+      background: var(--tag-abnormal);
+      color: var(--abnormal-accent);
+    }
+
+    section + section {
+      margin-top: 3.5rem;
+    }
+
+    /* ── Sound cards ─────────────────────────────── */
+    .sound-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      background: var(--rule);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .sound-card {
+      background: var(--card);
+      padding: 1.4rem 1.6rem;
+      transition: background 0.15s ease;
+    }
+
+    .sound-card:hover {
+      background: #f7f7f5;
+    }
+
+    .sound-card-inner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .sound-meta h3 {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-size: 0.97rem;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      margin-bottom: 0.3rem;
+    }
+
+    .section-normal .sound-meta h3 {
+      color: var(--normal-accent);
+    }
+
+    .section-abnormal .sound-meta h3 {
+      color: var(--abnormal-accent);
+    }
+
+    .sound-meta p {
+      font-size: 0.855rem;
+      color: var(--ink-light);
+      line-height: 1.55;
+      max-width: 52ch;
+    }
+
+    .sound-audio-col {
+      display: flex;
+      align-items: center;
+      padding-top: 0.1rem;
+    }
+
+    /* ── Audio player ────────────────────────────── */
+    audio {
+      width: 200px;
+      height: 34px;
+      outline: none;
+      accent-color: var(--normal-accent);
+    }
+
+    .section-abnormal audio {
+      accent-color: var(--abnormal-accent);
+    }
+
+    /* ── Inline tags on sound name ───────────────── */
+    .phase-tag {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.15em 0.5em;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-left: 0.45rem;
+      position: relative;
+      top: -1px;
+    }
+
+    .phase-insp {
+      background: #e8f4fd;
+      color: #1e6091;
+    }
+    .phase-exp {
+      background: #fef9e7;
+      color: #9a7d0a;
+    }
+    .phase-both {
+      background: #f4ecf7;
+      color: #6c3483;
+    }
+    .phase-cont {
+      background: #fdfefe;
+      border: 1px solid #d5d8dc;
+      color: #555;
+    }
+
+    /* ── Footer ─────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid var(--rule);
+      font-size: 0.78rem;
+      color: var(--ink-faint);
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Responsive ──────────────────────────────── */
+    @media (max-width: 560px) {
+      .sound-card-inner {
+        grid-template-columns: 1fr;
+      }
+
+      audio {
+        width: 100%;
+        margin-top: 0.6rem;
+      }
+
+      .sound-audio-col {
+        padding-top: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <p class="eyebrow">Clinical Reference</p>
+    <h1>Lung Sounds Reference</h1>
+    <p class="subtitle">A quick-reference guide to common normal and abnormal breath sounds heard on chest auscultation. </p>
+    <p class="subtitle">Daniel Ha and Nicholas Flaman</p>
+  </header>
+
+  <main>
+
+    <!-- ── NORMAL ──────────────────────────────────── -->
+    <section class="section-normal">
+      <div class="section-header">
+        <h2>Normal Lung Sounds</h2>
+        <span class="section-tag tag-normal">Normal</span>
+      </div>
+
+      <div class="sound-grid">
+
+        <div class="sound-card">
+          <div class="sound-card-inner">
+            <div class="sound-meta">
+              <h3>Normal vesicular breath sounds <span class="phase-tag phase-both">Insp + Exp</span></h3>
+              <p>Soft, low-pitched sounds heard over most lung fields. Inspiration is longer than expiration, with no pause between phases. </p>
+            </div>
+            <div class="sound-audio-col">
+              <audio controls preload="metadata">
+                <source src="./sounds/normal-vesicular.mp3" type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── ABNORMAL ────────────────────────────────── -->
+    <section class="section-abnormal">
+      <div class="section-header">
+        <h2>Abnormal Lung Sounds</h2>
+        <span class="section-tag tag-abnormal">Abnormal</span>
+      </div>
+
+      <div class="sound-grid">
+
+        <div class="sound-card">
+          <div class="sound-card-inner">
+            <div class="sound-meta">
+              <h3>Fine crackles <span class="phase-tag phase-insp">End-inspiratory</span></h3>
+              <p>High-pitched, brief, discontinuous pops heard at end-inspiration. Classically associated with pulmonary fibrosis or early congestive heart failure.</p>
+            </div>
+            <div class="sound-audio-col">
+              <audio controls preload="metadata">
+                <source src="./sounds/fine-crackles.mp3" type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
+            </div>
+          </div>
+        </div>
+
+        <div class="sound-card">
+          <div class="sound-card-inner">
+            <div class="sound-meta">
+              <h3>Coarse crackles <span class="phase-tag phase-insp">Inspiratory</span></h3>
+              <p>Low-pitched, loud, bubbling discontinuous sounds heard in early inspiration. Often indicate excess secretions in large airways, as in pneumonia or bronchiectasis.</p>
+            </div>
+            <div class="sound-audio-col">
+              <audio controls preload="metadata">
+                <source src="./sounds/coarse-crackles.mp3" type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
+            </div>
+          </div>
+        </div>
+
+        <div class="sound-card">
+          <div class="sound-card-inner">
+            <div class="sound-meta">
+              <h3>Wheezes <span class="phase-tag phase-exp">Expiratory</span></h3>
+              <p>High-pitched, continuous musical sounds produced by narrowed lower airways. Characteristic of asthma and COPD exacerbations.</p>
+            </div>
+            <div class="sound-audio-col">
+              <audio controls preload="metadata">
+                <source src="./sounds/wheeze.mp3" type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
+            </div>
+          </div>
+        </div>
+
+        <div class="sound-card">
+          <div class="sound-card-inner">
+            <div class="sound-meta">
+              <h3>Rhonchi <span class="phase-tag phase-exp">Expiratory</span></h3>
+              <p>Low-pitched, continuous, snoring-quality sounds caused by secretions or narrowing in large airways. Often clear partially with coughing.</p>
+            </div>
+            <div class="sound-audio-col">
+              <audio controls preload="metadata">
+                <source src="./sounds/rhonchi.mp3" type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
+            </div>
+          </div>
+        </div>
+
+        <div class="sound-card">
+          <div class="sound-card-inner">
+            <div class="sound-meta">
+              <h3>Stridor <span class="phase-tag phase-insp">Inspiratory</span></h3>
+              <p>Loud, high-pitched monophonic sound from extrathoracic upper airway obstruction. A medical emergency indicating critical narrowing of the trachea or larynx.</p>
+            </div>
+            <div class="sound-audio-col">
+              <audio controls preload="metadata">
+                <source src="./sounds/stridor.mp3" type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
+            </div>
+          </div>
+        </div>
+
+        <div class="sound-card">
+          <div class="sound-card-inner">
+            <div class="sound-meta">
+              <h3>Pleural friction rub <span class="phase-tag phase-both">Insp + Exp</span></h3>
+              <p>Coarse, grating, leather-on-leather sound from inflamed visceral and parietal pleural surfaces rubbing together. Heard in pleuritis or pulmonary infarction.</p>
+            </div>
+            <div class="sound-audio-col">
+              <audio controls preload="metadata">
+                <source src="./sounds/pleural-friction-rub.mp3" type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
+            </div>
+          </div>
+        </div>
+
+        <div class="sound-card">
+          <div class="sound-card-inner">
+            <div class="sound-meta">
+              <h3>Bronchial breath sounds <span class="phase-tag phase-both">Insp + Exp</span></h3>
+              <p>Loud, high-pitched sounds with a pause between phases and a dominant expiratory component — normal over the trachea, but indicate consolidation when heard peripherally (e.g., lobar pneumonia).</p>
+            </div>
+            <div class="sound-audio-col">
+              <audio controls preload="metadata">
+                <source src="./sounds/bronchial-breath-sounds.mp3" type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
+            </div>
+          </div>
+        </div>
+
+        <div class="sound-card">
+          <div class="sound-card-inner">
+            <div class="sound-meta">
+              <h3>Diminished breath sounds <span class="phase-tag phase-cont">Reduced</span></h3>
+              <p>Markedly reduced or absent air-entry sounds over a lung region. Suggest pneumothorax, large pleural effusion, severe emphysema, or mucus plugging.</p>
+            </div>
+            <div class="sound-audio-col">
+              <audio controls preload="metadata">
+                <source src="./sounds/diminished-breath-sounds.mp3" type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Lung Sounds Reference &nbsp;·&nbsp; Audio files should be placed in <code>./sounds/</code>
+  </footer>
+
+</body>
+</html>
